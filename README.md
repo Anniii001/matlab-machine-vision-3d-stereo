@@ -1,14 +1,14 @@
 # Machine Vision Labs: Noise Analysis, Feature Inspection & 3D Stereo Reconstruction
 
-![MATLAB](https://img.shields.io/badge/MATLAB-Image%20%26%20CV%20Toolbox-orange) ![GigE](https://img.shields.io/badge/Camera-GigE%20%7C%20ZED%20Mini%20Stereo-blue) ![Vision](https://img.shields.io/badge/Algorithms-Blob%20%7C%20Hough%20%7C%20Harris-green) ![3D](https://img.shields.io/badge/3D%20Vision-Calibration%20%7C%20SGBM%20%7C%20Point%20Cloud-red)
+![MATLAB](https://img.shields.io/badge/MATLAB-Image%20%26%20CV%20Toolbox-orange) ![GigE](https://img.shields.io/badge/Camera-Baumer%20TXG08%20%7C%20ZED%20Mini-blue) ![Vision](https://img.shields.io/badge/Algorithms-Blob%20%7C%20Hough%20%7C%20Harris-green) ![3D](https://img.shields.io/badge/3D%20Vision-Calibration%20%7C%20SGBM%20%7C%20Point%20Cloud-red)
 
-> Three hands-on Computer Vision laboratories completed at **Hochschule Darmstadt** covering **industrial GigE camera noise modeling & spatial/edge filtering**, **automated coin inspection (blob analysis) & geometric feature extraction (Hough Transform vs. Harris corners)**, and **monocular/stereo camera calibration, rectification, triangulation, and dense 3D reconstruction** using a **Stereolabs ZED Mini** stereo camera in MATLAB.
+> Three hands-on Computer Vision laboratories completed at **Hochschule Darmstadt** covering **industrial GigE camera characterization, sensor noise modeling & edge filtering** (Baumer TXG08), **automated Euro coin inspection (blob analysis) & geometric metrology (Hough Transform vs. Harris corners)**, and **monocular/stereo calibration, rectification, triangulation, and dense 3D reconstruction** using a **Stereolabs ZED Mini** stereo camera in MATLAB.
 
 ## Lab Overview
 
 | Lab | Camera / Setup | Core Methods & Deliverables |
 | :--- | :--- | :--- |
-| **Lab 1** (`lab01_noise_and_filtering/`) | Baumer / Matrix Vision GigE Industrial Camera | Live GigE acquisition, dark/temporal image subtraction, gain & exposure-time noise characterization, linear/nonlinear denoising filters, and Sobel/Prewitt/Laplacian edge detection |
+| **Lab 1** (`lab01_noise_and_filtering/`) | Baumer TXG08 GigE Camera (1032×776, 4.65 µm pitch, 12 mm lens) | Optical modeling (FOV, aperture angle, DOF), exposure/gain sweeps, frame-subtraction temporal noise profiling, binomial vs. median denoising, and Sobel/Prewitt/Laplacian/Canny edge detection |
 | **Lab 2** (`lab02_blob_hough_harris/`) | Industrial CMOS Workstation (Reflected & Transmitted Light) | Otsu binarization, morphological cleanup, 8-connected blob analysis for Euro coin classification, Hough line parameter-space analysis, and Harris vs. Hough chessboard corner metrology |
 | **Lab 3** (`lab03_calibration_3d_stereo/`) | Stereolabs ZED Mini Stereo Camera (2208×1242, 63 mm baseline) | Synchronized 20-pair acquisition, monocular & stereo calibration, undistortion, planar world measurement, epipolar rectification, 3D triangulation, and SGBM disparity / point-cloud reconstruction |
 
@@ -16,9 +16,26 @@
 
 ## Experimental Results
 
-### Lab 1: GigE Image Acquisition, Sensor Noise Characterization & Edge Filtering
-* **Sensor Noise Profiling (`grabGigE2Noise.m`, `Subtract_two_images.m`, `Noise1_4b_1_4c.m`):** Acquired live GigE frames and isolated temporal sensor noise via frame-to-frame image subtraction and histogram analysis. Characterized how noise intensity scales with camera gain and how relative noise level decreases with longer exposure time $T$.
-* **Spatial Denoising & Edge Extraction (`Filter.m`, `Filter2.m`, `EdgeFilters.m`):** Benchmarked noise standard deviation reduction across spatial filters (mean, Gaussian, median) and compared first-order gradient operators (**Sobel**, **Prewitt**) against second-order **Laplacian** and MATLAB `edge()` detectors on industrial test images.
+### Lab 1: GigE Camera Characterization, Noise Profiling & Edge Filtering
+* **Optical System Characterization (Baumer TXG08, $f = 12\text{ mm}$, $k = 1.4$, working distance $d = 373\text{ mm}$):**
+  * **Sensor Geometry:** `1032 × 776 px` at `4.65 µm` pixel pitch (`4.80 × 3.61 mm` chip, `6.0 mm` diagonal).
+  * **Field of View & Spatial Resolution:** `149.2 × 112.2 mm` FOV (`22.64° × 17.14°` aperture angles), yielding **`0.144 mm/px`** object-plane resolution.
+  * **Depth of Field:** **`12.18 mm`** (`367.01 mm` near to `379.19 mm` far), demonstrating tight focus sensitivity for close-range inspection.
+* **Sensor Noise Characterization (`Subtract_two_images.m`, `Noise1_4b_1_4c.m`):**
+  * **White-Field Subtraction:** Isolated temporal noise via sequential frame subtraction, measuring an average noise amplitude of **`n = 15.70` gray levels**.
+  * **Exposure Sweep (`Gain = 1`, `420–3120 µs`, 20 steps):** Relative noise $n(t)/B(t)$ dropped monotonically from **`0.0471`** at `420 µs` to **`0.0138`** at `3120 µs`.
+  * **Constant-Brightness Gain Sweep (Mean Intensity ≈ 128):** Increasing gain from `1` (`1788 µs`) to `5` (`333 µs`) drove noise monotonically from **`2.51`** to **`6.60`** gray levels; across an automated `1–10` gain sweep, relative noise rose from **`0.0191`** to **`0.0752`**.
+* **Denoising Filter Benchmark & Edge Detection (`Filter.m`, `Filter2.m`, `EdgeFilters.m`):**
+
+| Filter / Operator | Difference-Image Noise Std | Notes |
+| :--- | :---: | :--- |
+| **Original (Unfiltered)** | 15.70 | Baseline temporal noise |
+| **3×3 Median Filter** | 15.55 | Preserves edges while removing impulse noise |
+| **3×3 Binomial Filter** | 15.15 | Mild Gaussian-like smoothing |
+| **5×5 Binomial Filter** | 14.94 | Stronger noise suppression with visible blur |
+| **7×7 Binomial Filter** | 14.79 | Strongest smoothing, highest detail loss |
+
+  * On `Lena.tif`, **Sobel** and **Prewitt** extracted directional gradients ($G_x, G_y$), **Laplacian** captured omnidirectional second-derivative transitions, and MATLAB's multi-stage **Canny** (`edge()`) delivered the cleanest, most selective edge map.
 
 ![Lab 1 Filter Noise Comparison](media/lab1_noise_filters.png)
 ![Lab 1 Edge Detection Comparison](media/lab1_edge_detection.png)
@@ -62,9 +79,9 @@
 
 ## Key Learnings
 
-* **Illumination Is Half the Vision Pipeline (Lab 1 & Lab 2):** Switching from reflected light to transmitted (backlit) illumination eliminated metallic coin reflections and surface embossing noise before a single line of code ran, turning noisy blobs into clean, classifiable silhouettes.
-* **Match the Feature Detector to the Metrology Requirement (Lab 2):** Hough Transform excels at recovering global lines under broken edges or noise, whereas Harris corners provide the sub-pixel repeatability (±0.18 px) required for camera calibration.
-* **Calibration Precision vs. Correspondence Accuracy (Lab 3):** Sub-pixel stereo calibration (`0.09 px`) and rectification (`< 0.5 px` vertical parallax) enable sub-millimeter planar measurements (`0.85%` error), yet even a small manual correspondence error between left and right stereo clicks causes large 3D depth errors during triangulation—underscoring the need for automated feature matching or fiducial markers.
+* **Exposure vs. Gain & Illumination First (Lab 1 & Lab 2):** Increasing exposure time at low gain improved SNR by 3.4× (`0.0471` → `0.0138`), whereas raising gain amplified noise linearly (`2.51` → `6.60` gray levels). Switching from reflected to transmitted lighting eliminated metallic coin reflections before any software filtering was needed.
+* **Filter & Detector Trade-Offs (Lab 1 & Lab 2):** Larger binomial kernels suppress more noise (`15.70` → `14.79`) at the expense of blurring edges, while median filtering preserves sharp boundaries. Similarly, Hough Transform recovers global lines under noise, whereas Harris corners deliver the sub-pixel repeatability (`±0.18 px`) required for camera calibration.
+* **Calibration Precision vs. Correspondence Accuracy (Lab 3):** Sub-pixel stereo calibration (`0.09 px`) and rectification (`< 0.5 px` vertical parallax) enable sub-millimeter planar measurements (`0.85%` error), yet even a small manual correspondence error between left and right stereo clicks propagates into large 3D depth errors during triangulation—underscoring the need for automated feature matching or fiducial markers.
 
 ---
 
