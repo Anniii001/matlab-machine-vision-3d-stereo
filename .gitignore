@@ -1,0 +1,16 @@
+# MATLAB Cache & Figures
+*.asv
+*.m~
+*.autosave
+*.mex*
+*.fig
+
+# Raw Calibration Image Sets & Large Binaries
+test/
+*.tif
+*.tiff
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
