@@ -104,5 +104,5 @@
 * **Offline Execution:** Run `cv_eit_lab2_blob_analysis.m` and `cv_eit_lab2_harris_and_hough.m` directly on the included test patterns, or load `cam1_single_calib_task4.mat` and `stereo_calib_task5.mat` in Lab 3 to inspect calibration parameters and stereo geometry without hardware attached.
 
 ```bash
-git clone [https://github.com/](https://github.com/)Anniii001/matlab-machine-vision-3d-stereo.git
+git clone [https://github.com/](https://github.com/)AniketSherigar/matlab-machine-vision-3d-stereo.git
 ```
